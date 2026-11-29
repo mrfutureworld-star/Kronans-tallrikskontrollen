@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tallrikskollen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        .plate- glow {
+            transition: all 0.5s ease;
+        }
+        .valid {
+            box-shadow: 0 0 30px #22c55e;
+            border-color: #22c55e;
+        }
+        .invalid {
+            box-shadow: 0 0 30px #ef4444;
+            border-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen pb-20">
+    <header class="bg-green-600 text-white p-4 text-center font-bold text-xl shadow-md">
+        Tallrikskollen
+    </header>
+
+    <div class="max-w-md mx-auto mt-6 p-4">
+        <div id="plateContainer" class="w-64 h-64 mx-auto rounded-full border-8 border-gray-300 flex items-center justify-center relative plate-glow bg-white">
+            <div class="text-center">
+                <span id="calorieDisplay" class="text-2xl font-bold block">0</span>
+                <span class="text-sm text-gray-500">kcal idag</span>
+            </div>
+        </div>
+
+        <div class="mt-8 bg-white p-4 rounded-lg shadow">
+            <h2 class="font-bold mb-2">Skanna streckkod</h2>
+            <button onclick="startScanner()" class="w-full bg-blue-500 text-white p-2 rounded">Öppna kamera</button>
+            <div id="scannerContainer" class="hidden mt-4">
+                <video id="interactive" class="w-full h-48 object-cover"></video>
+            </div>
+        </div>
+
+        <div class="mt-8 bg-white p-4 rounded-lg shadow">
+            <h2 class="font-bold mb-2">Lägg till mat</h2>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="addFood('Ägg', 75, 'protein')" class="bg-gray-200 p-2 rounded">Ägg</button>
+                <button onclick="addFood('Kyckling', 165, 'protein')" class="bg-gray-200 p-2 rounded">Kyckling</button>
+                <button onclick="addFood('Potatis', 77, 'carbs')" class="bg-gray-200 p-2 rounded">Potatis</button>
+                <button onclick="addFood('Broccoli', 34, 'green')" class="bg-gray-200 p-2 rounded">Broccoli</button>
+                <button onclick="addFood('Havregrynsgröt', 68, 'carbs')" class="bg-gray-200 p-2 rounded">Gröt</button>
+                <button onclick="addFood('Kaffe', 2, 'green')" class="bg-gray-200 p-2 rounded">Kaffe</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let totalCalories = 0;
+        const dailyLimit = 2300;
+
+        function updatePlate(calories) {
+            totalCalories += calories;
+            document.getElementById('calorieDisplay').innerText = totalCalories;
+            const plate = document.getElementById('plateContainer');
+            if (totalCalories > dailyLimit) {
+                plate.className = "w-64 h-64 mx-auto rounded-full border-8 flex items-center justify-center relative plate-glow bg-white invalid";
+            } else {
+                plate.className = "w-64 h-64 mx-auto rounded-full border-8 flex items-center justify-center relative plate-glow bg-white valid";
+            }
+        }
+
+        function addFood(name, calories, category) {
+            updatePlate(calories);
+            alert(name + " tillagt!");
+        }
+
+        function startScanner() {
+            alert("Kamerascanner aktiveras. Peka på streckkoden.");
+        }
+    </script>
+</body>
+</html>
