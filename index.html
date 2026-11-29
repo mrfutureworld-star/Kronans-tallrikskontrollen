@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kronans-Tallrikskoll</title>
+    <title>Kronas Tallrikskoll</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/lucide@latest/dist/lucide.css">
@@ -17,7 +17,7 @@
         <div class="max-w-md mx-auto flex justify-between items-center">
             <h1 class="text-2xl font-extrabold tracking-tight">
                 <span class="bg-emerald-500 text-slate-900 px-2 py-0.5 rounded mr-1">🍽️</span>
-                Kronans-Tallrikskoll
+                Kronas Tallrikskoll
             </h1>
             <button onclick="openSettingsModal()" class="p-2 bg-slate-800 rounded-full text-slate-300 hover:text-white transition">
                 <i data-lucide="settings" class="w-5 h-5"></i>
@@ -198,21 +198,6 @@
             lastResetDate: new Date().toDateString()
         };
 
-        function initApp() {
-            loadState();
-            renderQuickAdd();
-            
-            const now = new Date();
-            if (state.lastResetDate !== now.toDateString()) {
-                resetDay(false);
-            } else {
-                updateUI();
-            }
-            
-            document.getElementById('currentDateDisplay').innerText = now.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
-            lucide.createIcons();
-        }
-
         function loadState() {
             try {
                 const saved = localStorage.getItem('tallrikskollen_state');
@@ -309,7 +294,9 @@
                     </button>
                 </div>
             `).join('');
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
         }
 
         function addFood(name, calories, protein, carbs, fat) {
@@ -336,26 +323,167 @@
         }
 
         function openAddFoodModal() {
-            document.getElementById('addFoodModal').classList.remove('hidden');
-            document.getElementById('addFoodModal').classList.add('flex');
+            const modal = document.getElementById('addFoodModal');
+            if(modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
         }
 
         function closeAddFoodModal() {
-            document.getElementById('addFoodModal').classList.add('hidden');
-            document.getElementById('addFoodModal').classList.remove('flex');
-            document.getElementById('addFoodForm').reset();
+            const modal = document.getElementById('addFoodModal');
+            if(modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            const form = document.getElementById('addFoodForm');
+            if(form) form.reset();
         }
 
-        document.getElementById('addFoodForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            addFood(
-                document.getElementById('foodName').value,
-                document.getElementById('foodCalories').value,
-                document.getElementById('foodProtein').value,
-                document.getElementById('foodCarbs').value,
-                document.getElementById('foodFat').value
-            );
-            closeAddFoodModal();
-        });
+        const addFoodForm = document.getElementById('addFoodForm');
+        if(addFoodForm) {
+            addFoodForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                addFood(
+                    document.getElementById('foodName').value,
+                    document.getElementById('foodCalories').value,
+                    document.getElementById('foodProtein').value,
+                    document.getElementById('foodCarbs').value,
+                    document.getElementById('foodFat').value
+                );
+                closeAddFoodModal();
+            });
+        }
 
-        function openS
+        function openSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            if(modal) {
+                document.getElementById('targetCalories').value = state.dailyLimit;
+                document.getElementById('targetProtein').value = state.targets.protein;
+                document.getElementById('targetCarbs').value = state.targets.carbs;
+                document.getElementById('targetFat').value = state.targets.fat;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            if(modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        const settingsForm = document.getElementById('settingsForm');
+        if(settingsForm) {
+            settingsForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                state.dailyLimit = Number(document.getElementById('targetCalories').value);
+                state.targets = {
+                    protein: Number(document.getElementById('targetProtein').value),
+                    carbs: Number(document.getElementById('targetCarbs').value),
+                    fat: Number(document.getElementById('targetFat').value)
+                };
+                updateUI();
+                closeSettingsModal();
+            });
+        }
+
+        function startVoiceInput() {
+            const statusEl = document.getElementById('voiceStatus');
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert("Tyvärr, röststyrning stöds inte i din webbläsare.");
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'sv-SE';
+            recognition.interimResults = false;
+
+            if(statusEl) {
+                statusEl.innerText = "Lyssnar... (Säg t.ex. 'Ägg 150 kalorier')";
+                statusEl.classList.add('font-bold', 'text-white');
+            }
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                if(statusEl) statusEl.innerText = `Uppfattade: "${transcript}". Lägger till...`;
+                parseVoiceInput(transcript);
+            };
+
+            recognition.onerror = () => {
+                if(statusEl) {
+                    statusEl.innerText = "Kunde inte tyda rösten. Försök igen.";
+                    setTimeout(() => {
+                        statusEl.innerText = 'Tryck och säg t.ex. "Ägg 150 kalorier"';
+                        statusEl.classList.remove('font-bold', 'text-white');
+                    }, 3000);
+                }
+            };
+
+            recognition.onend = () => {
+                setTimeout(() => {
+                    if(statusEl && !statusEl.innerText.includes("Lyssnar")) {
+                        statusEl.innerText = 'Tryck och säg t.ex. "Ägg 150 kalorier"';
+                        statusEl.classList.remove('font-bold', 'text-white');
+                    }
+                }, 2000);
+            };
+
+            recognition.start();
+        }
+
+        function parseVoiceInput(text) {
+            const lower = text.toLowerCase();
+            
+            const calorieMatch = text.match(/(\d+)\s*(?:kall|kalorier|kcal|kalori)/i);
+            let calories = calorieMatch ? Number(calorieMatch[0]) : null;
+
+            if (!calories) {
+                const foundQuick = quickFoods.find(f => lower.includes(f.name.toLowerCase().split('(')[0].trim()));
+                if (foundQuick) {
+                    addFood(foundQuick.name, foundQuick.calories, foundQuick.protein, foundQuick.carbs, foundQuick.fat);
+                    return;
+                }
+            }
+
+            if (!calories) {
+                calories = 150; 
+            }
+
+            let name = text.replace(/(\d+)\s*(?:kall|kalorier|kcal|kalori)/gi, '').trim();
+            if (!name) name = "Röstloggad måltid";
+            name = name.charAt(0).toUpperCase() + name.slice(1);
+
+            const protein = Math.round((calories * 0.3) / 4);
+            const carbs = Math.round((calories * 0.4) / 4);
+            const fat = Math.round((calories * 0.3) / 9);
+
+            addFood(name, calories, protein, carbs, fat);
+        }
+
+        // Kör initiering direkt och sätt upp lyssnare
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderQuickAdd();
+            
+            const now = new Date();
+            if (state.lastResetDate !== now.toDateString()) {
+                resetDay(false);
+            } else {
+                updateUI();
+            }
+            
+            const dateEl = document.getElementById('currentDateDisplay');
+            if(dateEl) {
+                dateEl.innerText = now.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
+            }
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
