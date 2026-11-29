@@ -3,16 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kronas Tallrikskoll</title>
-    <link rel="manifest" href="manifest.json">
+    <title>Kronans-Tallrikskoll</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/lucide@latest/dist/lucide.css">
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
         .progress-ring { transition: stroke-dashoffset 0.5s ease-in-out; transform: rotate(-90deg); transform-origin: 50% 50%; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="text-slate-800 pb-24">
@@ -20,7 +17,7 @@
         <div class="max-w-md mx-auto flex justify-between items-center">
             <h1 class="text-2xl font-extrabold tracking-tight">
                 <span class="bg-emerald-500 text-slate-900 px-2 py-0.5 rounded mr-1">🍽️</span>
-                Kronas Tallrikskoll
+                Kronans-Tallrikskoll
             </h1>
             <button onclick="openSettingsModal()" class="p-2 bg-slate-800 rounded-full text-slate-300 hover:text-white transition">
                 <i data-lucide="settings" class="w-5 h-5"></i>
@@ -28,7 +25,7 @@
         </div>
     </header>
 
-    <main class="max-w-md mx-auto px-4 mt-4 space-y-5 relative z-10">
+    <main class="max-w-md mx-auto px-4 mt-4 space-y-5">
         <section class="bg-white rounded-3xl p-6 shadow-md border border-slate-100 flex items-center justify-between gap-4">
             <div class="relative w-36 h-36 flex items-center justify-center">
                 <svg class="w-full h-full" viewBox="0 0 120 120">
@@ -41,31 +38,31 @@
                 </div>
             </div>
             <div class="flex-1 space-y-3">
-                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                <div>
                     <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                         <span>Protein</span>
                         <span id="proteinText">0g / 150g</span>
                     </div>
-                    <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                        <div id="proteinBar" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div id="proteinBar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
                     </div>
                 </div>
-                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                <div>
                     <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                         <span>Kolhydrater</span>
                         <span id="carbsText">0g / 220g</span>
                     </div>
-                    <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                        <div id="carbsBar" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div id="carbsBar" class="bg-amber-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
                     </div>
                 </div>
-                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                <div>
                     <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                         <span>Fett</span>
                         <span id="fatText">0g / 65g</span>
                     </div>
-                    <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                        <div id="fatBar" class="bg-rose-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div id="fatBar" class="bg-rose-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
                     </div>
                 </div>
             </div>
@@ -78,20 +75,16 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-            <button onclick="startScanner()" class="bg-slate-900 hover:bg-slate-800 text-white p-4 rounded-2xl font-semibold flex flex-col items-center justify-center gap-2 transition shadow-sm">
-                <i data-lucide="scan" class="w-6 h-6 text-emerald-400"></i>
-                <span class="text-sm">Skanna streckkod</span>
-            </button>
-            <button onclick="openAddFoodModal()" class="bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 p-4 rounded-2xl font-semibold flex flex-col items-center justify-center gap-2 transition shadow-sm">
+        <div class="space-y-3">
+            <button onclick="openAddFoodModal()" class="w-full bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 p-4 rounded-2xl font-semibold flex items-center justify-center gap-2 transition shadow-sm">
                 <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-500"></i>
-                <span class="text-sm">Lägg till egen mat</span>
+                <span class="text-base">Lägg till egen mat</span>
             </button>
-            <button onclick="startVoiceInput()" class="col-span-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white p-4 rounded-2xl font-semibold flex items-center justify-center gap-3 transition shadow-md">
+            <button onclick="startVoiceInput()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white p-4 rounded-2xl font-semibold flex items-center justify-center gap-3 transition shadow-md">
                 <i data-lucide="mic" class="w-6 h-6 animate-pulse"></i>
                 <div>
-                    <div>Lägg till mat med rösten</div>
-                    <div id="voiceStatus" class="text-xs text-emerald-100 font-normal">Tryck och säg t.ex. "Ägg 75 kalorier"</div>
+                    <div class="text-base">Lägg till mat med rösten</div>
+                    <div id="voiceStatus" class="text-xs text-emerald-100 font-normal">Tryck och säg t.ex. "Ägg 150 kalorier"</div>
                 </div>
             </button>
         </div>
@@ -119,34 +112,6 @@
         </section>
     </main>
 
-    <div id="scannerOverlay" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-6 relative shadow-2xl space-y-4">
-            <button onclick="stopScanner()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full">
-                <i data-lucide="x" class="w-6 h-6"></i>
-            </button>
-            <h3 class="text-lg font-bold text-slate-900">Skanna streckkod</h3>
-            <p class="text-xs text-slate-500">Rikta kameran mot varans streckkod eller sök manuellt.</p>
-            <div class="w-full h-48 bg-slate-100 rounded-2xl overflow-hidden relative flex items-center justify-center border-2 border-dashed border-slate-300">
-                <video id="interactive" class="w-full h-full object-cover"></video>
-                <div class="absolute inset-0 border-2 border-emerald-500/50 m-8 rounded-xl pointer-events-none flex items-center justify-center">
-                    <div class="w-32 h-0.5 bg-rose-500 absolute animate-pulse"></div>
-                </div>
-            </div>
-            <div class="border-t border-slate-100 pt-3">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Eller testa med en skannad vara:</span>
-                <div class="grid grid-cols-1 gap-2">
-                    <button onclick="simulateScan('Kvarg Vanilj', 150, 22, 0, 3)" class="text-left p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition flex justify-between items-center border border-slate-100">
-                        <div>
-                            <div class="text-sm font-bold text-slate-800">Kvarg Vanilj</div>
-                            <div class="text-xs text-slate-400">150 kcal • P: 22g K: 0g F: 3g</div>
-                        </div>
-                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <div id="addFoodModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-6 relative shadow-2xl space-y-4">
             <button onclick="closeAddFoodModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full">
@@ -155,13 +120,13 @@
             <h3 class="text-lg font-bold text-slate-900">Lägg till måltid</h3>
             <form id="addFoodForm" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Namn på livsmedel / måltid</label>
-                    <input type="text" id="foodName" required placeholder="T.ex. Havregrynsgröt med mjölk" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Namn på livsmedel</label>
+                    <input type="text" id="foodName" required placeholder="T.ex. Stekt ägg" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div class="grid grid-cols-1 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kalorier (kcal)</label>
-                        <input type="number" id="foodCalories" required min="0" placeholder="350" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input type="number" id="foodCalories" required min="0" placeholder="150" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
@@ -191,7 +156,7 @@
             <h3 class="text-lg font-bold text-slate-900">Dina dagliga mål</h3>
             <form id="settingsForm" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kalorimål (kcal / dag)</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kalorimål (kcal)</label>
                     <input type="number" id="targetCalories" required min="500" max="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-900">
                 </div>
                 <div class="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
@@ -236,14 +201,16 @@
         function initApp() {
             loadState();
             renderQuickAdd();
-            updateUI();
-            lucide.createIcons();
             
             const now = new Date();
             if (state.lastResetDate !== now.toDateString()) {
                 resetDay(false);
+            } else {
+                updateUI();
             }
+            
             document.getElementById('currentDateDisplay').innerText = now.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
+            lucide.createIcons();
         }
 
         function loadState() {
@@ -282,15 +249,15 @@
                 ring.style.strokeDashoffset = strokeDashoffset;
             }
 
-            updateMacroBar('protein', totalProtein, state.targets.protein, '150g');
-            updateMacroBar('carbs', totalCarbs, state.targets.carbs, '220g');
-            updateMacroBar('fat', totalFat, state.targets.fat, '65g');
+            updateMacroBar('protein', totalProtein, state.targets.protein);
+            updateMacroBar('carbs', totalCarbs, state.targets.carbs);
+            updateMacroBar('fat', totalFat, state.targets.fat);
 
             renderMealList();
             saveState();
         }
 
-        function updateMacroBar(macro, current, target, fallbackMax) {
+        function updateMacroBar(macro, current, target) {
             const currentEl = document.getElementById(`${macro}Text`);
             if (currentEl) currentEl.innerText = `${Math.round(current)}g / ${target}g`;
             const barEl = document.getElementById(`${macro}Bar`);
@@ -322,7 +289,7 @@
                     <div class="text-center py-8">
                         <div class="text-4xl mb-2">🥗</div>
                         <p class="text-sm font-semibold text-slate-700">Inga måltider loggade idag</p>
-                        <p class="text-xs text-slate-400 mt-0.5">Välj från snabbvalen eller skanna en vara ovan.</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Välj från snabbvalen eller lägg till manuellt.</p>
                     </div>
                 `;
                 return;
@@ -334,7 +301,7 @@
                         <div class="text-sm font-bold text-slate-800">${meal.name}</div>
                         <div class="text-xs text-slate-400 mt-0.5">
                             <span class="font-semibold text-emerald-600">${meal.calories} kcal</span> • 
-                            P: ${meal.protein}g K: ${meal.carbs}g F: ${meal.fat}g
+                            P: ${Math.round(meal.protein)}g K: ${Math.round(meal.carbs)}g F: ${Math.round(meal.fat)}g
                         </div>
                     </div>
                     <button onclick="removeMeal(${index})" class="text-slate-300 hover:text-rose-500 p-1 rounded-lg transition">
@@ -348,11 +315,10 @@
         function addFood(name, calories, protein, carbs, fat) {
             state.meals.push({
                 name,
-                calories: Number(calories),
-                protein: Number(protein),
-                carbs: Number(carbs),
-                fat: Number(fat),
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                calories: Number(calories) || 0,
+                protein: Number(protein) || 0,
+                carbs: Number(carbs) || 0,
+                fat: Number(fat) || 0
             });
             updateUI();
         }
@@ -392,105 +358,4 @@
             closeAddFoodModal();
         });
 
-        function openSettingsModal() {
-            document.getElementById('targetCalories').value = state.dailyLimit;
-            document.getElementById('targetProtein').value = state.targets.protein;
-            document.getElementById('targetCarbs').value = state.targets.carbs;
-            document.getElementById('targetFat').value = state.targets.fat;
-            document.getElementById('settingsModal').classList.remove('hidden');
-            document.getElementById('settingsModal').classList.add('flex');
-        }
-
-        function closeSettingsModal() {
-            document.getElementById('settingsModal').classList.add('hidden');
-            document.getElementById('settingsModal').classList.remove('flex');
-        }
-
-        document.getElementById('settingsForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            state.dailyLimit = Number(document.getElementById('targetCalories').value);
-            state.targets = {
-                protein: Number(document.getElementById('targetProtein').value),
-                carbs: Number(document.getElementById('targetCarbs').value),
-                fat: Number(document.getElementById('targetFat').value)
-            };
-            updateUI();
-            closeSettingsModal();
-        });
-
-        function startScanner() {
-            document.getElementById('scannerOverlay').classList.remove('hidden');
-            document.getElementById('scannerOverlay').classList.add('flex');
-        }
-
-        function stopScanner() {
-            document.getElementById('scannerOverlay').classList.add('hidden');
-            document.getElementById('scannerOverlay').classList.remove('flex');
-        }
-
-        function simulateScan(name, calories, protein, carbs, fat) {
-            addFood(name, calories, protein, carbs, fat);
-            stopScanner();
-        }
-
-        function startVoiceInput() {
-            const statusEl = document.getElementById('voiceStatus');
-            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                alert("Tyvärr, röststyrning stöds inte i din webbläsare.");
-                return;
-            }
-
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const recognition = new SpeechRecognition();
-            recognition.lang = 'sv-SE';
-            recognition.interimResults = false;
-
-            statusEl.innerText = "Lyssnar... (Säg t.ex. 'Ägg 75 kalorier')";
-            statusEl.classList.add('font-bold', 'text-white');
-
-            recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                statusEl.innerText = `Uppfattade: "${transcript}". Lägger till...`;
-                parseVoiceInput(transcript);
-            };
-
-            recognition.onerror = () => {
-                statusEl.innerText = "Kunde inte tyda rösten. Försök igen.";
-                setTimeout(() => statusEl.innerText = 'Tryck och säg t.ex. "Ägg 75 kalorier"', 3000);
-            };
-
-            recognition.onend = () => {
-                setTimeout(() => {
-                    if(statusEl.innerText.includes("Uppfattade")) {
-                        statusEl.innerText = 'Tryck och säg t.ex. "Ägg 75 kalorier"';
-                        statusEl.classList.remove('font-bold', 'text-white');
-                    }
-                }, 2000);
-            };
-
-            recognition.start();
-        }
-
-        function parseVoiceInput(text) {
-            const lower = text.toLowerCase();
-            const calorieMatch = text.match(/(\d+)\s*(kall|kalorier|kcal)/i);
-            const proteinMatch = text.match(/(\d+)\s*g?\s*protein/i);
-            const carbsMatch = text.match(/(\d+)\s*g?\s*(kolhydrater|kolhydrat)/i);
-            const fatMatch = text.match(/(\d+)\s*g?\s*fett/i);
-
-            let name = text.replace(/(\d+)\s*(kall|kalorier|kcal|g protein|g kolhydrater|g fett)/gi, '').trim();
-            if (!name) name = "Röstloggad mat";
-            name = name.charAt(0).toUpperCase() + name.slice(1);
-
-            const calories = calorieMatch ? Number(calorieMatch[1]) : 100;
-            const protein = proteinMatch ? Number(proteinMatch[1]) : 0;
-            const carbs = carbsMatch ? Number(carbsMatch[1]) : 0;
-            const fat = fatMatch ? Number(fatMatch[1]) : 0;
-
-            addFood(name, calories, protein, carbs, fat);
-        }
-
-        window.onload = initApp;
-    </script>
-</body>
-</html>
+        function openS
