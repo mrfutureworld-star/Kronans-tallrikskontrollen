@@ -68,11 +68,12 @@
             </div>
         </section>
 
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between">
+        <div id="statusBanner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between transition-colors duration-300">
             <div>
-                <h3 class="text-sm font-bold text-emerald-900">Kvar idag</h3>
+                <h3 id="statusTitle" class="text-sm font-bold text-emerald-900">Kvar idag</h3>
                 <p class="text-2xl font-black text-emerald-600"><span id="kcalRemaining">2000</span> kcal kvar</p>
             </div>
+            <i id="statusIcon" data-lucide="check-circle-2" class="w-8 h-8 text-emerald-500"></i>
         </div>
 
         <div class="space-y-3">
@@ -92,11 +93,9 @@
         <section class="space-y-3">
             <div class="flex justify-between items-center px-1">
                 <h2 class="text-lg font-bold text-slate-900">Snabbval</h2>
-                <div class="flex items-center gap-2">
-                    <button onclick="openQuickAddModal()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nytt snabbval
-                    </button>
-                </div>
+                <button onclick="openQuickAddModal()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nytt snabbval
+                </button>
             </div>
             <div id="quickAddGrid" class="grid grid-cols-2 gap-3"></div>
         </section>
@@ -239,7 +238,7 @@
 
         function loadState() {
             try {
-                const saved = localStorage.getItem('tallrikskollen_state_v2');
+                const saved = localStorage.getItem('tallrikskollen_state_v3');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     state = { ...state, ...parsed };
@@ -252,7 +251,7 @@
 
         function saveState() {
             try {
-                localStorage.setItem('tallrikskollen_state_v2', JSON.stringify(state));
+                localStorage.setItem('tallrikskollen_state_v3', JSON.stringify(state));
             } catch (e) { console.error("Failed to save state", e); }
         }
 
@@ -265,15 +264,55 @@
             document.getElementById('kcalConsumed').innerText = consumed;
             document.getElementById('kcalLimitDisplay').innerText = state.dailyLimit;
             
-            const remaining = Math.max(0, state.dailyLimit - consumed);
-            document.getElementById('kcalRemaining').innerText = remaining;
+            const remaining = state.dailyLimit - consumed;
+            const isExceeded = remaining < 0;
+            
+            const remainingEl = document.getElementById('kcalRemaining');
+            if(remainingEl) remainingEl.innerText = Math.abs(remaining);
 
-            const percentage = Math.min(100, (consumed / state.dailyLimit) * 100);
+            const statusBanner = document.getElementById('statusBanner');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusIcon = document.getElementById('statusIcon');
+
+            if (isExceeded) {
+                if(statusBanner) {
+                    statusBanner.className = "bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between transition-colors duration-300";
+                }
+                if(statusTitle) {
+                    statusTitle.innerText = "Överskridet idag";
+                    statusTitle.className = "text-sm font-bold text-rose-900";
+                }
+                if(statusIcon) {
+                    statusIcon.setAttribute('data-lucide', 'alert-triangle');
+                    statusIcon.className = "w-8 h-8 text-rose-500";
+                }
+            } else {
+                if(statusBanner) {
+                    statusBanner.className = "bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between transition-colors duration-300";
+                }
+                if(statusTitle) {
+                    statusTitle.innerText = "Kvar idag";
+                    statusTitle.className = "text-sm font-bold text-emerald-900";
+                }
+                if(statusIcon) {
+                    statusIcon.setAttribute('data-lucide', 'check-circle-2');
+                    statusIcon.className = "w-8 h-8 text-emerald-500";
+                }
+            }
+
+            const percentage = (consumed / state.dailyLimit) * 100;
             const ringCircumference = 2 * Math.PI * 50;
-            const strokeDashoffset = ringCircumference - (percentage / 100) * ringCircumference;
+            const strokeDashoffset = Math.max(0, ringCircumference - (percentage / 100) * ringCircumference);
             const ring = document.getElementById('calorieRing');
             if(ring) {
                 ring.style.strokeDashoffset = strokeDashoffset;
+                if (isExceeded) {
+                    ring.classList.remove('text-emerald-500');
+                    ring.classList.add('text-rose-500');
+                } else {
+                    ring.classList.remove('text-rose-500');
+                    ring.classList.add('text-emerald-500');
+                }
             }
 
             updateMacroBar('protein', totalProtein, state.targets.protein);
@@ -283,6 +322,9 @@
             renderMealList();
             renderQuickAdd();
             saveState();
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
         }
 
         function updateMacroBar(macro, current, target) {
@@ -314,9 +356,6 @@
                     ` : ''}
                 </div>
             `).join('');
-            if (typeof lucide !== 'undefined') {
-                lucide.createIcons();
-            }
         }
 
         function renderMealList() {
@@ -344,19 +383,16 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
-                        <button onclick="updateQuantity(${index}, -1)" class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition font-bold">
+                        <button onclick="updateQuantity(${index}, -1)" class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition font-bold" title="Minska">
                             <i data-lucide="minus" class="w-3.5 h-3.5"></i>
                         </button>
                         <span class="w-8 text-center font-bold text-sm text-slate-800">${meal.quantity}</span>
-                        <button onclick="updateQuantity(${index}, 1)" class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition font-bold">
+                        <button onclick="updateQuantity(${index}, 1)" class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition font-bold" title="Öka">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
                 </div>
             `).join('');
-            if (typeof lucide !== 'undefined') {
-                lucide.createIcons();
-            }
         }
 
         function addFood(name, calories, protein, carbs, fat, quantity = 1) {
@@ -411,17 +447,20 @@
             if(form) form.reset();
         }
 
-        document.getElementById('addFoodForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            addFood(
-                document.getElementById('foodName').value,
-                document.getElementById('foodCalories').value,
-                document.getElementById('foodProtein').value,
-                document.getElementById('foodCarbs').value,
-                document.getElementById('foodFat').value
-            );
-            closeAddFoodModal();
-        });
+        const addFoodForm = document.getElementById('addFoodForm');
+        if(addFoodForm) {
+            addFoodForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                addFood(
+                    document.getElementById('foodName').value,
+                    document.getElementById('foodCalories').value,
+                    document.getElementById('foodProtein').value,
+                    document.getElementById('foodCarbs').value,
+                    document.getElementById('foodFat').value
+                );
+                closeAddFoodModal();
+            });
+        }
 
         function openQuickAddModal() {
             const modal = document.getElementById('quickAddModal');
@@ -441,26 +480,29 @@
             if(form) form.reset();
         }
 
-        document.getElementById('quickAddForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = document.getElementById('quickName').value;
-            const calories = document.getElementById('quickCalories').value;
-            const protein = document.getElementById('quickProtein').value;
-            const carbs = document.getElementById('quickCarbs').value;
-            const fat = document.getElementById('quickFat').value;
+        const quickAddForm = document.getElementById('quickAddForm');
+        if(quickAddForm) {
+            quickAddForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('quickName').value;
+                const calories = document.getElementById('quickCalories').value;
+                const protein = document.getElementById('quickProtein').value;
+                const carbs = document.getElementById('quickCarbs').value;
+                const fat = document.getElementById('quickFat').value;
 
-            state.quickFoods.push({
-                name,
-                calories: Number(calories) || 0,
-                protein: Number(protein) || 0,
-                carbs: Number(carbs) || 0,
-                fat: Number(fat) || 0,
-                icon: '🍽️'
+                state.quickFoods.push({
+                    name,
+                    calories: Number(calories) || 0,
+                    protein: Number(protein) || 0,
+                    carbs: Number(carbs) || 0,
+                    fat: Number(fat) || 0,
+                    icon: '🍽️'
+                });
+
+                updateUI();
+                closeQuickAddModal();
             });
-
-            updateUI();
-            closeQuickAddModal();
-        });
+        }
 
         function removeQuickFood(index) {
             if (index >= defaultQuickFoods.length) {
@@ -489,17 +531,20 @@
             }
         }
 
-        document.getElementById('settingsForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            state.dailyLimit = Number(document.getElementById('targetCalories').value);
-            state.targets = {
-                protein: Number(document.getElementById('targetProtein').value),
-                carbs: Number(document.getElementById('targetCarbs').value),
-                fat: Number(document.getElementById('targetFat').value)
-            };
-            updateUI();
-            closeSettingsModal();
-        });
+        const settingsForm = document.getElementById('settingsForm');
+        if(settingsForm) {
+            settingsForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                state.dailyLimit = Number(document.getElementById('targetCalories').value);
+                state.targets = {
+                    protein: Number(document.getElementById('targetProtein').value),
+                    carbs: Number(document.getElementById('targetCarbs').value),
+                    fat: Number(document.getElementById('targetFat').value)
+                };
+                updateUI();
+                closeSettingsModal();
+            });
+        }
 
         function startVoiceInput() {
             const statusEl = document.getElementById('voiceStatus');
