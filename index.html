@@ -13,6 +13,13 @@
         .progress-ring { transition: stroke-dashoffset 0.5s ease-in-out, stroke 0.3s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
         #reader video { border-radius: 1rem; object-fit: cover; }
     </style>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 </head>
 <body class="text-slate-800 pb-24">
     <header class="bg-slate-900 text-white p-6 pb-8 shadow-md">
