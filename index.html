@@ -92,7 +92,11 @@
         <section class="space-y-3">
             <div class="flex justify-between items-center px-1">
                 <h2 class="text-lg font-bold text-slate-900">Snabbval</h2>
-                <span class="text-xs font-semibold text-slate-400">Tryck för att lägga till</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="openQuickAddModal()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nytt snabbval
+                    </button>
+                </div>
             </div>
             <div id="quickAddGrid" class="grid grid-cols-2 gap-3"></div>
         </section>
@@ -148,6 +152,40 @@
         </div>
     </div>
 
+    <div id="quickAddModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 relative shadow-2xl space-y-4">
+            <button onclick="closeQuickAddModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 class="text-lg font-bold text-slate-900">Skapa nytt snabbval</h3>
+            <form id="quickAddForm" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Namn</label>
+                    <input type="text" id="quickName" required placeholder="T.ex. Svart Kaffe" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kalorier (kcal)</label>
+                    <input type="number" id="quickCalories" required min="0" placeholder="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Protein (g)</label>
+                        <input type="number" id="quickProtein" min="0" value="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Kolh. (g)</label>
+                        <input type="number" id="quickCarbs" min="0" value="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Fett (g)</label>
+                        <input type="number" id="quickFat" min="0" value="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl transition mt-2">Spara som snabbval</button>
+            </form>
+        </div>
+    </div>
+
     <div id="settingsModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-6 relative shadow-2xl space-y-4">
             <button onclick="closeSettingsModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full">
@@ -179,7 +217,7 @@
     </div>
 
     <script>
-        const quickFoods = [
+        const defaultQuickFoods = [
             { name: 'Ägg (1 st)', calories: 75, protein: 6, carbs: 0.6, fat: 5, icon: '🥚' },
             { name: 'Kycklingfilé (150g)', calories: 165, protein: 35, carbs: 0, fat: 3.6, icon: '🍗' },
             { name: 'Potatis (200g)', calories: 150, protein: 4, carbs: 34, fat: 0.2, icon: '🥔' },
@@ -195,30 +233,34 @@
             dailyLimit: 2000,
             targets: { protein: 150, carbs: 220, fat: 65 },
             meals: [],
+            quickFoods: [...defaultQuickFoods],
             lastResetDate: new Date().toDateString()
         };
 
         function loadState() {
             try {
-                const saved = localStorage.getItem('tallrikskollen_state');
+                const saved = localStorage.getItem('tallrikskollen_state_v2');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     state = { ...state, ...parsed };
+                    if (!state.quickFoods) {
+                        state.quickFoods = [...defaultQuickFoods];
+                    }
                 }
             } catch (e) { console.error("Failed to load state", e); }
         }
 
         function saveState() {
             try {
-                localStorage.setItem('tallrikskollen_state', JSON.stringify(state));
+                localStorage.setItem('tallrikskollen_state_v2', JSON.stringify(state));
             } catch (e) { console.error("Failed to save state", e); }
         }
 
         function updateUI() {
-            const consumed = state.meals.reduce((sum, m) => sum + m.calories, 0);
-            const totalProtein = state.meals.reduce((sum, m) => sum + m.protein, 0);
-            const totalCarbs = state.meals.reduce((sum, m) => sum + m.carbs, 0);
-            const totalFat = state.meals.reduce((sum, m) => sum + m.fat, 0);
+            const consumed = state.meals.reduce((sum, m) => sum + (m.calories * m.quantity), 0);
+            const totalProtein = state.meals.reduce((sum, m) => sum + (m.protein * m.quantity), 0);
+            const totalCarbs = state.meals.reduce((sum, m) => sum + (m.carbs * m.quantity), 0);
+            const totalFat = state.meals.reduce((sum, m) => sum + (m.fat * m.quantity), 0);
 
             document.getElementById('kcalConsumed').innerText = consumed;
             document.getElementById('kcalLimitDisplay').innerText = state.dailyLimit;
@@ -239,6 +281,7 @@
             updateMacroBar('fat', totalFat, state.targets.fat);
 
             renderMealList();
+            renderQuickAdd();
             saveState();
         }
 
@@ -255,15 +298,25 @@
         function renderQuickAdd() {
             const grid = document.getElementById('quickAddGrid');
             if(!grid) return;
-            grid.innerHTML = quickFoods.map(food => `
-                <button onclick="addFood('${food.name}', ${food.calories}, ${food.protein}, ${food.carbs}, ${food.fat})" class="bg-white hover:bg-slate-50 p-3 rounded-2xl border border-slate-100 flex items-center gap-3 transition text-left shadow-sm">
-                    <span class="text-2xl">${food.icon}</span>
-                    <div>
-                        <div class="text-sm font-bold text-slate-800">${food.name}</div>
-                        <div class="text-xs text-slate-400">${food.calories} kcal</div>
-                    </div>
-                </button>
+            grid.innerHTML = state.quickFoods.map((food, index) => `
+                <div class="bg-white p-3 rounded-2xl border border-slate-100 flex items-center justify-between shadow-sm relative group">
+                    <button onclick="addFood('${food.name}', ${food.calories}, ${food.protein}, ${food.carbs}, ${food.fat})" class="flex items-center gap-3 text-left flex-1 py-1">
+                        <span class="text-2xl">${food.icon || '🍽️'}</span>
+                        <div>
+                            <div class="text-sm font-bold text-slate-800 leading-tight">${food.name}</div>
+                            <div class="text-xs text-slate-400 mt-0.5">${food.calories} kcal</div>
+                        </div>
+                    </button>
+                    ${index >= defaultQuickFoods.length ? `
+                        <button onclick="removeQuickFood(${index})" class="text-slate-400 hover:text-rose-500 p-1 transition opacity-0 group-hover:opacity-100 focus:opacity-100">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    ` : ''}
+                </div>
             `).join('');
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
         }
 
         function renderMealList() {
@@ -282,16 +335,23 @@
 
             list.innerHTML = state.meals.map((meal, index) => `
                 <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
-                    <div>
+                    <div class="flex-1 mr-2">
                         <div class="text-sm font-bold text-slate-800">${meal.name}</div>
                         <div class="text-xs text-slate-400 mt-0.5">
-                            <span class="font-semibold text-emerald-600">${meal.calories} kcal</span> • 
-                            P: ${Math.round(meal.protein)}g K: ${Math.round(meal.carbs)}g F: ${Math.round(meal.fat)}g
+                            <span class="font-semibold text-emerald-600">${meal.calories * meal.quantity} kcal</span> 
+                            <span class="text-slate-300 mx-1">•</span>
+                            P: ${Math.round(meal.protein * meal.quantity)}g K: ${Math.round(meal.carbs * meal.quantity)}g F: ${Math.round(meal.fat * meal.quantity)}g
                         </div>
                     </div>
-                    <button onclick="removeMeal(${index})" class="text-slate-300 hover:text-rose-500 p-1 rounded-lg transition">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
+                    <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+                        <button onclick="updateQuantity(${index}, -1)" class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition font-bold">
+                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <span class="w-8 text-center font-bold text-sm text-slate-800">${meal.quantity}</span>
+                        <button onclick="updateQuantity(${index}, 1)" class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition font-bold">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
                 </div>
             `).join('');
             if (typeof lucide !== 'undefined') {
@@ -299,19 +359,30 @@
             }
         }
 
-        function addFood(name, calories, protein, carbs, fat) {
-            state.meals.push({
-                name,
-                calories: Number(calories) || 0,
-                protein: Number(protein) || 0,
-                carbs: Number(carbs) || 0,
-                fat: Number(fat) || 0
-            });
+        function addFood(name, calories, protein, carbs, fat, quantity = 1) {
+            const existingIndex = state.meals.findIndex(m => m.name.toLowerCase() === name.toLowerCase() && m.calories == calories);
+            if (existingIndex > -1) {
+                state.meals[existingIndex].quantity += quantity;
+            } else {
+                state.meals.push({
+                    name,
+                    calories: Number(calories) || 0,
+                    protein: Number(protein) || 0,
+                    carbs: Number(carbs) || 0,
+                    fat: Number(fat) || 0,
+                    quantity: Number(quantity)
+                });
+            }
             updateUI();
         }
 
-        function removeMeal(index) {
-            state.meals.splice(index, 1);
+        function updateQuantity(index, delta) {
+            if (state.meals[index]) {
+                state.meals[index].quantity += delta;
+                if (state.meals[index].quantity <= 0) {
+                    state.meals.splice(index, 1);
+                }
+            }
             updateUI();
         }
 
@@ -340,19 +411,62 @@
             if(form) form.reset();
         }
 
-        const addFoodForm = document.getElementById('addFoodForm');
-        if(addFoodForm) {
-            addFoodForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                addFood(
-                    document.getElementById('foodName').value,
-                    document.getElementById('foodCalories').value,
-                    document.getElementById('foodProtein').value,
-                    document.getElementById('foodCarbs').value,
-                    document.getElementById('foodFat').value
-                );
-                closeAddFoodModal();
+        document.getElementById('addFoodForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            addFood(
+                document.getElementById('foodName').value,
+                document.getElementById('foodCalories').value,
+                document.getElementById('foodProtein').value,
+                document.getElementById('foodCarbs').value,
+                document.getElementById('foodFat').value
+            );
+            closeAddFoodModal();
+        });
+
+        function openQuickAddModal() {
+            const modal = document.getElementById('quickAddModal');
+            if(modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeQuickAddModal() {
+            const modal = document.getElementById('quickAddModal');
+            if(modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            const form = document.getElementById('quickAddForm');
+            if(form) form.reset();
+        }
+
+        document.getElementById('quickAddForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('quickName').value;
+            const calories = document.getElementById('quickCalories').value;
+            const protein = document.getElementById('quickProtein').value;
+            const carbs = document.getElementById('quickCarbs').value;
+            const fat = document.getElementById('quickFat').value;
+
+            state.quickFoods.push({
+                name,
+                calories: Number(calories) || 0,
+                protein: Number(protein) || 0,
+                carbs: Number(carbs) || 0,
+                fat: Number(fat) || 0,
+                icon: '🍽️'
             });
+
+            updateUI();
+            closeQuickAddModal();
+        });
+
+        function removeQuickFood(index) {
+            if (index >= defaultQuickFoods.length) {
+                state.quickFoods.splice(index, 1);
+                updateUI();
+            }
         }
 
         function openSettingsModal() {
@@ -375,20 +489,17 @@
             }
         }
 
-        const settingsForm = document.getElementById('settingsForm');
-        if(settingsForm) {
-            settingsForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                state.dailyLimit = Number(document.getElementById('targetCalories').value);
-                state.targets = {
-                    protein: Number(document.getElementById('targetProtein').value),
-                    carbs: Number(document.getElementById('targetCarbs').value),
-                    fat: Number(document.getElementById('targetFat').value)
-                };
-                updateUI();
-                closeSettingsModal();
-            });
-        }
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.dailyLimit = Number(document.getElementById('targetCalories').value);
+            state.targets = {
+                protein: Number(document.getElementById('targetProtein').value),
+                carbs: Number(document.getElementById('targetCarbs').value),
+                fat: Number(document.getElementById('targetFat').value)
+            };
+            updateUI();
+            closeSettingsModal();
+        });
 
         function startVoiceInput() {
             const statusEl = document.getElementById('voiceStatus');
@@ -442,7 +553,7 @@
             let calories = calorieMatch ? Number(calorieMatch[0]) : null;
 
             if (!calories) {
-                const foundQuick = quickFoods.find(f => lower.includes(f.name.toLowerCase().split('(')[0].trim()));
+                const foundQuick = state.quickFoods.find(f => lower.includes(f.name.toLowerCase().split('(')[0].trim()));
                 if (foundQuick) {
                     addFood(foundQuick.name, foundQuick.calories, foundQuick.protein, foundQuick.carbs, foundQuick.fat);
                     return;
@@ -464,10 +575,8 @@
             addFood(name, calories, protein, carbs, fat);
         }
 
-        // Kör initiering direkt och sätt upp lyssnare
         document.addEventListener('DOMContentLoaded', () => {
             loadState();
-            renderQuickAdd();
             
             const now = new Date();
             if (state.lastResetDate !== now.toDateString()) {
