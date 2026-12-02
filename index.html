@@ -20,7 +20,6 @@
       transform: rotate(-90deg);
       transform-origin: 50% 50%;
     }
-    /* Dölj scrollbar i horisontella listor vid behov */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -168,7 +167,7 @@
         </div>
       </button>
 
-      <!-- Träningsknapp (Alternativ 1) -->
+      <!-- Träningsknapp -->
       <button onclick="openWorkoutModal()" class="w-full bg-orange-50 hover:bg-orange-100/80 active:scale-[0.99] text-orange-900 border border-orange-200 rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm transition">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center flex-shrink-0">
@@ -179,10 +178,10 @@
           </div>
           <div class="text-left">
             <div class="font-bold text-sm text-orange-950">Lägg till träning / brända kcal</div>
-            <div class="text-xs text-orange-700">Plussar på din dagliga kaloribudget</div>
+            <div class="text-xs text-orange-700">Dras av från dagens intagna kalorier</div>
           </div>
         </div>
-        <span class="text-xs font-bold bg-orange-200/80 text-orange-900 px-2.5 py-1 rounded-lg">+ Kcal</span>
+        <span class="text-xs font-bold bg-orange-200/80 text-orange-900 px-2.5 py-1 rounded-lg">- Kcal</span>
       </button>
     </section>
 
@@ -222,7 +221,7 @@
         </div>
       </div>
 
-      <!-- Träningspass för vald dag (visas om träning loggats) -->
+      <!-- Träningspass för vald dag -->
       <div id="workoutsListContainer" class="space-y-2 mb-3 hidden"></div>
 
       <!-- Måltidslista -->
@@ -359,15 +358,15 @@
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Protein (g)</label>
-            <input type="number" id="settingProtein" required min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+            <input type="number" id="settingProtein" required min="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Kolh. (g)</label>
-            <input type="number" id="settingCarbs" required min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+            <input type="number" id="settingCarbs" required min="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Fett (g)</label>
-            <input type="number" id="settingFat" required min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+            <input type="number" id="settingFat" required min="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
         <div class="flex gap-2 pt-2">
@@ -408,7 +407,7 @@
 
     let goals = JSON.parse(localStorage.getItem('kronans_goals')) || DEFAULT_GOALS;
     let quickItems = JSON.parse(localStorage.getItem('kronans_quick_items')) || DEFAULT_QUICK_ITEMS;
-    // Struktur för history: { "YYYY-MM-DD": { meals: [...], workouts: [...] } }
+    // Struktur: { "YYYY-MM-DD": { meals: [{ name, kcal, protein, carbs, fat, qty }], workouts: [{ name, kcal }] } }
     let historyData = JSON.parse(localStorage.getItem('kronans_history_v2')) || {};
 
     let selectedDateStr = getTodayDateStr();
@@ -416,8 +415,7 @@
 
     // --- DATUMHJÄLPARE ---
     function getTodayDateStr() {
-      const d = new Date();
-      return formatDateISO(d);
+      return formatDateISO(new Date());
     }
 
     function formatDateISO(dateObj) {
@@ -443,7 +441,7 @@
       const current = parseISODate(selectedDateStr);
       current.setDate(current.getDate() + offsetDays);
       const newIso = formatDateISO(current);
-      if (newIso > getTodayDateStr()) return; // Förhindra framtid
+      if (newIso > getTodayDateStr()) return;
       selectedDateStr = newIso;
       renderAll();
     }
@@ -454,6 +452,10 @@
       }
       if (!historyData[dateStr].meals) historyData[dateStr].meals = [];
       if (!historyData[dateStr].workouts) historyData[dateStr].workouts = [];
+      // Säkerställ att qty finns på äldre poster
+      historyData[dateStr].meals.forEach(m => {
+        if (!m.qty || m.qty < 1) m.qty = 1;
+      });
       return historyData[dateStr];
     }
 
@@ -482,28 +484,29 @@
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
         primaryLabel.textContent = (selectedDateStr === formatDateISO(yesterday)) ? 'Igår' : formatSwedishDateFull(selectedDateStr);
-        secondaryLabel.textContent = isToday ? '' : selectedDateStr;
+        secondaryLabel.textContent = selectedDateStr;
         nextBtn.disabled = false;
       }
 
-      // Beräkna totaler
-      const totalEaten = dayData.meals.reduce((sum, m) => sum + Number(m.kcal || 0), 0);
-      const totalProtein = dayData.meals.reduce((sum, m) => sum + Number(m.protein || 0), 0);
-      const totalCarbs = dayData.meals.reduce((sum, m) => sum + Number(m.carbs || 0), 0);
-      const totalFat = dayData.meals.reduce((sum, m) => sum + Number(m.fat || 0), 0);
+      // Beräkna totaler (multiplicerat med antal portioner qty)
+      const totalFoodEaten = dayData.meals.reduce((sum, m) => sum + (Number(m.kcal || 0) * (m.qty || 1)), 0);
+      const totalProtein = dayData.meals.reduce((sum, m) => sum + (Number(m.protein || 0) * (m.qty || 1)), 0);
+      const totalCarbs = dayData.meals.reduce((sum, m) => sum + (Number(m.carbs || 0) * (m.qty || 1)), 0);
+      const totalFat = dayData.meals.reduce((sum, m) => sum + (Number(m.fat || 0) * (m.qty || 1)), 0);
       const totalBurned = dayData.workouts.reduce((sum, w) => sum + Number(w.kcal || 0), 0);
 
-      // Effektiv kaloribudget = Grundmål + brända träningskalorier
-      const effectiveGoalKcal = Number(goals.kcal) + totalBurned;
-      const remainingKcal = effectiveGoalKcal - totalEaten;
+      // Träningskalorier dras av från intaget (netto-kalorier)
+      const netCalories = Math.max(0, totalFoodEaten - totalBurned);
+      const goalKcal = Number(goals.kcal);
+      const remainingKcal = goalKcal - (totalFoodEaten - totalBurned);
 
       // Uppdatera cirkel & siffror
-      document.getElementById('eatenCaloriesDisplay').textContent = Math.round(totalEaten);
-      document.getElementById('goalCaloriesDisplay').textContent = `AV ${Math.round(effectiveGoalKcal)}`;
+      document.getElementById('eatenCaloriesDisplay').textContent = Math.round(netCalories);
+      document.getElementById('goalCaloriesDisplay').textContent = `AV ${Math.round(goalKcal)}`;
 
       const circle = document.getElementById('calorieCircle');
       const circumference = 2 * Math.PI * 52;
-      const pct = Math.min(totalEaten / Math.max(effectiveGoalKcal, 1), 1);
+      const pct = Math.min(netCalories / Math.max(goalKcal, 1), 1);
       circle.style.strokeDashoffset = circumference - pct * circumference;
 
       if (remainingKcal < 0) {
@@ -534,7 +537,7 @@
       remLabel.textContent = isToday ? 'Kvar idag' : 'Kvar denna dag';
 
       if (totalBurned > 0) {
-        bonusInfo.textContent = `Inkl. +${Math.round(totalBurned)} kcal från träning`;
+        bonusInfo.textContent = `Ätet: ${Math.round(totalFoodEaten)} kcal − Träning: ${Math.round(totalBurned)} kcal`;
         bonusInfo.classList.remove('hidden');
       } else {
         bonusInfo.classList.add('hidden');
@@ -554,13 +557,8 @@
         remIcon.className = 'w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0';
       }
 
-      // Snabbval
       renderQuickItems();
-
-      // Träningslista för vald dag
       renderWorkoutsList(dayData.workouts);
-
-      // Måltidslista för vald dag
       renderMealsList(dayData.meals, isToday);
     }
 
@@ -598,7 +596,7 @@
             <span class="text-lg">🔥</span>
             <div>
               <div class="text-sm font-bold text-orange-950">${escapeHtml(w.name || 'Träningspass')}</div>
-              <div class="text-xs font-semibold text-orange-700">+${w.kcal} kcal tillagd budget</div>
+              <div class="text-xs font-semibold text-orange-700">-${w.kcal} kcal avdraget från intag</div>
             </div>
           </div>
           <button onclick="deleteWorkout(${idx})" class="text-orange-400 hover:text-rose-600 p-1.5" title="Ta bort pass">
@@ -633,41 +631,82 @@
         return;
       }
 
-      container.innerHTML = `<div class="divide-y divide-slate-100">` + meals.map((m, idx) => `
+      container.innerHTML = `<div class="divide-y divide-slate-100">` + meals.map((m, idx) => {
+        const qty = m.qty || 1;
+        const rowKcal = Math.round((m.kcal || 0) * qty);
+        const rowP = Math.round((m.protein || 0) * qty);
+        const rowC = Math.round((m.carbs || 0) * qty);
+        const rowF = Math.round((m.fat || 0) * qty);
+
+        return `
         <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(m.name)}</div>
             <div class="text-xs text-slate-500 mt-0.5">
-              <span class="font-semibold text-emerald-600">${Math.round(m.kcal)} kcal</span>
-              • P: ${Math.round(m.protein || 0)}g • K: ${Math.round(m.carbs || 0)}g • F: ${Math.round(m.fat || 0)}g
+              <span class="font-semibold text-emerald-600">${rowKcal} kcal</span>
+              • P: ${rowP}g • K: ${rowC}g • F: ${rowF}g
             </div>
           </div>
-          <div class="flex items-center gap-1 flex-shrink-0">
+
+          <div class="flex items-center gap-1.5 flex-shrink-0">
             ${!isToday ? `
-              <button onclick="copyMealToToday(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1.5 rounded-lg transition" title="Kopiera till idag">
+              <button onclick="copyMealToToday(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1.5 rounded-lg transition mr-1" title="Kopiera till idag">
                 + Idag
               </button>
             ` : ''}
-            <button onclick="deleteMeal(${idx})" class="text-slate-300 hover:text-rose-500 p-1.5 transition" title="Ta bort">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
+
+            <!-- Plus- och minusknappar -->
+            <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200/70">
+              <button onclick="changeMealQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-bold text-base flex items-center justify-center shadow-2xs transition" aria-label="Minska">
+                −
+              </button>
+              <span class="px-2 text-xs font-extrabold text-slate-800 min-w-[1.5rem] text-center">${qty}</span>
+              <button onclick="changeMealQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-600 font-bold text-base flex items-center justify-center shadow-2xs transition" aria-label="Öka">
+                +
+              </button>
+            </div>
           </div>
         </div>
-      `).join('') + `</div>`;
+      `}).join('') + `</div>`;
     }
 
     // --- ÅTGÄRDER: MAT & HISTORIK ---
     function addMealToDate(dateStr, meal) {
       const day = getDayData(dateStr);
-      day.meals.push({
-        name: meal.name,
-        kcal: Number(meal.kcal) || 0,
-        protein: Number(meal.protein) || 0,
-        carbs: Number(meal.carbs) || 0,
-        fat: Number(meal.fat) || 0
-      });
+      // Om exakt samma mat redan finns på dagen, öka antalet istället för dubblett
+      const existing = day.meals.find(m =>
+        m.name === meal.name &&
+        Number(m.kcal) === Number(meal.kcal) &&
+        Number(m.protein || 0) === Number(meal.protein || 0)
+      );
+
+      if (existing) {
+        existing.qty = (existing.qty || 1) + (meal.qty || 1);
+      } else {
+        day.meals.push({
+          name: meal.name,
+          kcal: Number(meal.kcal) || 0,
+          protein: Number(meal.protein) || 0,
+          carbs: Number(meal.carbs) || 0,
+          fat: Number(meal.fat) || 0,
+          qty: meal.qty || 1
+        });
+      }
+      saveData();
+      renderAll();
+    }
+
+    function changeMealQty(index, delta) {
+      const day = getDayData(selectedDateStr);
+      const meal = day.meals[index];
+      if (!meal) return;
+
+      const newQty = (meal.qty || 1) + delta;
+      if (newQty <= 0) {
+        day.meals.splice(index, 1);
+      } else {
+        meal.qty = newQty;
+      }
       saveData();
       renderAll();
     }
@@ -686,19 +725,13 @@
         kcal: document.getElementById('foodKcal').value,
         protein: document.getElementById('foodProtein').value,
         carbs: document.getElementById('foodCarbs').value,
-        fat: document.getElementById('foodFat').value
+        fat: document.getElementById('foodFat').value,
+        qty: 1
       };
       addMealToDate(selectedDateStr, meal);
       e.target.reset();
       closeModal('addFoodModal');
       showToast('Måltid tillagd!');
-    }
-
-    function deleteMeal(index) {
-      const day = getDayData(selectedDateStr);
-      day.meals.splice(index, 1);
-      saveData();
-      renderAll();
     }
 
     function copyMealToToday(index) {
@@ -714,11 +747,9 @@
       const sourceDay = getDayData(selectedDateStr);
       if (!sourceDay.meals.length) return;
       const todayStr = getTodayDateStr();
-      const todayData = getDayData(todayStr);
       sourceDay.meals.forEach(m => {
-        todayData.meals.push({ ...m });
+        addMealToDate(todayStr, { ...m });
       });
-      saveData();
       selectedDateStr = todayStr;
       renderAll();
       showToast('Hela dagens måltider kopierades till idag!');
@@ -732,7 +763,7 @@
       showToast('Dagen är nollställd');
     }
 
-    // --- ÅTGÄRDER: TRÄNING (ALTERNATIV 1) ---
+    // --- ÅTGÄRDER: TRÄNING ---
     function openWorkoutModal() {
       document.getElementById('workoutName').value = '';
       document.getElementById('workoutKcal').value = '';
@@ -750,7 +781,7 @@
       saveData();
       closeModal('workoutModal');
       renderAll();
-      showToast(`+${kcal} kcal tillagt från träning!`);
+      showToast(`-${kcal} kcal avdraget från intaget!`);
     }
 
     function deleteWorkout(index) {
@@ -809,7 +840,7 @@
       showToast('Mål uppdaterade!');
     }
 
-    // --- RÖSTINMATNING (MAT & TRÄNING) ---
+    // --- RÖSTINMATNING ---
     function startVoiceInput() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
@@ -852,7 +883,6 @@
       const kcalMatch = lower.match(/(\d+)\s*(kcal|kalorier|kalori)/);
       const kcal = kcalMatch ? parseInt(kcalMatch[1], 10) : 0;
 
-      // Kontrollera om det handlar om träning
       const isWorkout = /(träning|löpning|sprang|promenad|cykling|hopprep|brände|gym)/i.test(lower);
 
       let cleanName = text
@@ -867,9 +897,9 @@
           day.workouts.push({ name: cleanName, kcal });
           saveData();
           renderAll();
-          showToast(`Träning: ${cleanName} (+${kcal} kcal)`);
+          showToast(`Träning: ${cleanName} (-${kcal} kcal)`);
         } else {
-          addMealToDate(selectedDateStr, { name: cleanName, kcal, protein: 0, carbs: 0, fat: 0 });
+          addMealToDate(selectedDateStr, { name: cleanName, kcal, protein: 0, carbs: 0, fat: 0, qty: 1 });
           showToast(`Lade till: ${cleanName} (${kcal} kcal)`);
         }
       } else {
@@ -916,7 +946,6 @@
           const carbs = Number((n.carbohydrates_100g || 0).toFixed(1));
           const fat = Number((n.fat_100g || 0).toFixed(1));
 
-          // Öppna "Lägg till mat"-modalen förifylld per 100g så användaren kan justera mängd
           document.getElementById('foodName').value = `${name} (100g)`;
           document.getElementById('foodKcal').value = kcal;
           document.getElementById('foodProtein').value = protein;
@@ -959,7 +988,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Starta appen
     renderAll();
   </script>
 </body>
