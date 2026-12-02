@@ -144,4 +144,823 @@
           <span class="text-sm font-bold">Skanna streckkod</span>
         </button>
 
-        <button onclick="openAddFoodModal()" class="bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 border border-slate-200 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-
+        <button onclick="openAddFoodModal()" class="bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 border border-slate-200 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5 shadow-sm transition">
+          <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <span class="text-sm font-bold">Lägg till egen mat</span>
+        </button>
+      </div>
+
+      <!-- Röstknapp -->
+      <button id="voiceBtn" onclick="startVoiceInput()" class="w-full bg-[#10b981] hover:bg-emerald-600 active:scale-[0.99] text-white rounded-2xl p-3.5 flex items-center gap-3.5 shadow-sm transition text-left">
+        <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
+          </svg>
+        </div>
+        <div>
+          <div id="voiceBtnTitle" class="font-bold text-base leading-tight">Lägg till mat med rösten</div>
+          <div id="voiceBtnSub" class="text-xs text-emerald-100 mt-0.5">Tryck och säg t.ex. "Stekt ägg 100 kalorier" eller "Träning 450 kcal"</div>
+        </div>
+      </button>
+
+      <!-- Träningsknapp (Alternativ 1) -->
+      <button onclick="openWorkoutModal()" class="w-full bg-orange-50 hover:bg-orange-100/80 active:scale-[0.99] text-orange-900 border border-orange-200 rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm transition">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <div class="font-bold text-sm text-orange-950">Lägg till träning / brända kcal</div>
+            <div class="text-xs text-orange-700">Plussar på din dagliga kaloribudget</div>
+          </div>
+        </div>
+        <span class="text-xs font-bold bg-orange-200/80 text-orange-900 px-2.5 py-1 rounded-lg">+ Kcal</span>
+      </button>
+    </section>
+
+    <!-- Snabbval -->
+    <section class="pt-1">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-base font-bold text-slate-800">Snabbval</h2>
+        <button onclick="openAddQuickModal()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full transition">
+          + Nytt snabbval
+        </button>
+      </div>
+      <div id="quickItemsGrid" class="grid grid-cols-2 gap-2.5">
+        <!-- Renderas av JS -->
+      </div>
+    </section>
+
+    <!-- Dagens måltider & Träning -->
+    <section class="pt-2">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h2 id="mealsSectionTitle" class="text-base font-bold text-slate-800">Dagens måltider</h2>
+          <p id="mealsSectionDate" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="copyAllDayBtn" onclick="copyEntireDayToToday()" class="hidden bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Kopiera dag till idag
+          </button>
+          <button onclick="resetSelectedDay()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Nollställ dag
+          </button>
+        </div>
+      </div>
+
+      <!-- Träningspass för vald dag (visas om träning loggats) -->
+      <div id="workoutsListContainer" class="space-y-2 mb-3 hidden"></div>
+
+      <!-- Måltidslista -->
+      <div id="mealsListContainer" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+        <!-- Renderas av JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast notifiering -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
+    Sparat!
+  </div>
+
+  <!-- MODAL: Lägg till träning -->
+  <div id="workoutModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-900">Lägg till träning</h3>
+        <button onclick="closeModal('workoutModal')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <form onsubmit="handleAddWorkout(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Aktivitet (valfritt)</label>
+          <input type="text" id="workoutName" placeholder="T.ex. Löpning 5 km, Hopprep, Styrka" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Brända kalorier (kcal) *</label>
+          <input type="number" id="workoutKcal" required min="1" max="5000" placeholder="T.ex. 450" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('workoutModal')" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-sm">Avbryt</button>
+          <button type="submit" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl text-sm">Lägg till</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Lägg till egen mat -->
+  <div id="addFoodModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-900">Lägg till mat</h3>
+        <button onclick="closeModal('addFoodModal')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <form onsubmit="handleAddFood(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Namn på rätt / livsmedel *</label>
+          <input type="text" id="foodName" required placeholder="T.ex. Kyckling & ris" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kalorier (kcal) *</label>
+            <input type="number" id="foodKcal" required min="0" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Protein (g)</label>
+            <input type="number" id="foodProtein" min="0" step="0.1" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kolhydrater (g)</label>
+            <input type="number" id="foodCarbs" min="0" step="0.1" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Fett (g)</label>
+            <input type="number" id="foodFat" min="0" step="0.1" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('addFoodModal')" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-sm">Avbryt</button>
+          <button type="submit" class="flex-1 bg-[#10b981] text-white font-bold py-2.5 rounded-xl text-sm">Spara</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Lägg till nytt snabbval -->
+  <div id="addQuickModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-900">Nytt snabbval</h3>
+        <button onclick="closeModal('addQuickModal')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <form onsubmit="handleAddQuickItem(event)" class="space-y-3">
+        <div class="grid grid-cols-4 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ikon</label>
+            <input type="text" id="quickIcon" value="🍽️" maxlength="4" class="w-full border border-slate-300 rounded-xl px-2 py-2.5 text-center text-lg focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="col-span-3">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Namn *</label>
+            <input type="text" id="quickName" required placeholder="T.ex. Falu Rågrut m. ost" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kalorier (kcal) *</label>
+            <input type="number" id="quickKcal" required min="0" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Protein (g)</label>
+            <input type="number" id="quickProtein" min="0" step="0.1" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kolhydrater (g)</label>
+            <input type="number" id="quickCarbs" min="0" step="0.1" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Fett (g)</label>
+            <input type="number" id="quickFat" min="0" step="0.1" placeholder="0" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('addQuickModal')" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-sm">Avbryt</button>
+          <button type="submit" class="flex-1 bg-[#10b981] text-white font-bold py-2.5 rounded-xl text-sm">Spara snabbval</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Inställningar -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-900">Dagliga mål</h3>
+        <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <form onsubmit="handleSaveSettings(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Kalorimål per dag (kcal)</label>
+          <input type="number" id="settingKcal" required min="500" max="10000" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Protein (g)</label>
+            <input type="number" id="settingProtein" required min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kolh. (g)</label>
+            <input type="number" id="settingCarbs" required min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Fett (g)</label>
+            <input type="number" id="settingFat" required min="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('settingsModal')" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-sm">Avbryt</button>
+          <button type="submit" class="flex-1 bg-[#1e293b] text-white font-bold py-2.5 rounded-xl text-sm">Spara mål</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Streckkodsskanner -->
+  <div id="scannerModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-900">Skanna streckkod</h3>
+        <button onclick="closeScannerModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div id="reader" class="w-full rounded-2xl overflow-hidden bg-black"></div>
+      <p id="scannerStatus" class="text-xs text-center text-slate-500">Rikta kameran mot varans streckkod</p>
+      <button onclick="closeScannerModal()" class="w-full bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-sm">Stäng</button>
+    </div>
+  </div>
+
+  <script>
+    // --- STANDARDDATA & STATE ---
+    const DEFAULT_GOALS = { kcal: 2600, protein: 150, carbs: 220, fat: 65 };
+    const DEFAULT_QUICK_ITEMS = [
+      { id: 'q1', icon: '🥚', name: 'Ägg (1 st)', kcal: 75, protein: 6.5, carbs: 0.5, fat: 5.5 },
+      { id: 'q2', icon: '🍗', name: 'Kycklingfilé...', kcal: 165, protein: 31, carbs: 0, fat: 3.6 },
+      { id: 'q3', icon: '🥔', name: 'Potatis (20...', kcal: 150, protein: 4, carbs: 34, fat: 0.2 },
+      { id: 'q4', icon: '🥦', name: 'Broccoli (1...', kcal: 35, protein: 2.8, carbs: 7, fat: 0.4 },
+      { id: 'q5', icon: '🥣', name: 'Havregryns...', kcal: 220, protein: 7.5, carbs: 36, fat: 4.2 },
+      { id: 'q6', icon: '☕', name: 'Kaffe m. mj...', kcal: 25, protein: 1.5, carbs: 2, fat: 1.2 },
+      { id: 'q7', icon: '🍌', name: 'Banan', kcal: 105, protein: 1.3, carbs: 27, fat: 0.4 },
+      { id: 'q8', icon: '🐟', name: 'Laxfilé (125...', kcal: 260, protein: 25, carbs: 0, fat: 17 },
+      { id: 'q9', icon: '🍚', name: 'Ris kokt (15...', kcal: 195, protein: 4, carbs: 42, fat: 0.4 }
+    ];
+
+    let goals = JSON.parse(localStorage.getItem('kronans_goals')) || DEFAULT_GOALS;
+    let quickItems = JSON.parse(localStorage.getItem('kronans_quick_items')) || DEFAULT_QUICK_ITEMS;
+    // Struktur för history: { "YYYY-MM-DD": { meals: [...], workouts: [...] } }
+    let historyData = JSON.parse(localStorage.getItem('kronans_history_v2')) || {};
+
+    let selectedDateStr = getTodayDateStr();
+    let html5QrCode = null;
+
+    // --- DATUMHJÄLPARE ---
+    function getTodayDateStr() {
+      const d = new Date();
+      return formatDateISO(d);
+    }
+
+    function formatDateISO(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseISODate(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatSwedishDateFull(isoStr) {
+      const d = parseISODate(isoStr);
+      const weekdays = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag'];
+      const months = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+      return `${weekdays[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+    }
+
+    function changeDate(offsetDays) {
+      const current = parseISODate(selectedDateStr);
+      current.setDate(current.getDate() + offsetDays);
+      const newIso = formatDateISO(current);
+      if (newIso > getTodayDateStr()) return; // Förhindra framtid
+      selectedDateStr = newIso;
+      renderAll();
+    }
+
+    function getDayData(dateStr) {
+      if (!historyData[dateStr]) {
+        historyData[dateStr] = { meals: [], workouts: [] };
+      }
+      if (!historyData[dateStr].meals) historyData[dateStr].meals = [];
+      if (!historyData[dateStr].workouts) historyData[dateStr].workouts = [];
+      return historyData[dateStr];
+    }
+
+    function saveData() {
+      localStorage.setItem('kronans_history_v2', JSON.stringify(historyData));
+      localStorage.setItem('kronans_goals', JSON.stringify(goals));
+      localStorage.setItem('kronans_quick_items', JSON.stringify(quickItems));
+    }
+
+    // --- RENDERING ---
+    function renderAll() {
+      const todayStr = getTodayDateStr();
+      const isToday = selectedDateStr === todayStr;
+      const dayData = getDayData(selectedDateStr);
+
+      // Uppdatera datumväljaren
+      const primaryLabel = document.getElementById('dateLabelPrimary');
+      const secondaryLabel = document.getElementById('dateLabelSecondary');
+      const nextBtn = document.getElementById('nextDateBtn');
+
+      if (isToday) {
+        primaryLabel.textContent = 'Idag';
+        secondaryLabel.textContent = formatSwedishDateFull(selectedDateStr);
+        nextBtn.disabled = true;
+      } else {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        primaryLabel.textContent = (selectedDateStr === formatDateISO(yesterday)) ? 'Igår' : formatSwedishDateFull(selectedDateStr);
+        secondaryLabel.textContent = isToday ? '' : selectedDateStr;
+        nextBtn.disabled = false;
+      }
+
+      // Beräkna totaler
+      const totalEaten = dayData.meals.reduce((sum, m) => sum + Number(m.kcal || 0), 0);
+      const totalProtein = dayData.meals.reduce((sum, m) => sum + Number(m.protein || 0), 0);
+      const totalCarbs = dayData.meals.reduce((sum, m) => sum + Number(m.carbs || 0), 0);
+      const totalFat = dayData.meals.reduce((sum, m) => sum + Number(m.fat || 0), 0);
+      const totalBurned = dayData.workouts.reduce((sum, w) => sum + Number(w.kcal || 0), 0);
+
+      // Effektiv kaloribudget = Grundmål + brända träningskalorier
+      const effectiveGoalKcal = Number(goals.kcal) + totalBurned;
+      const remainingKcal = effectiveGoalKcal - totalEaten;
+
+      // Uppdatera cirkel & siffror
+      document.getElementById('eatenCaloriesDisplay').textContent = Math.round(totalEaten);
+      document.getElementById('goalCaloriesDisplay').textContent = `AV ${Math.round(effectiveGoalKcal)}`;
+
+      const circle = document.getElementById('calorieCircle');
+      const circumference = 2 * Math.PI * 52;
+      const pct = Math.min(totalEaten / Math.max(effectiveGoalKcal, 1), 1);
+      circle.style.strokeDashoffset = circumference - pct * circumference;
+
+      if (remainingKcal < 0) {
+        circle.classList.remove('text-[#10b981]');
+        circle.classList.add('text-rose-500');
+      } else {
+        circle.classList.add('text-[#10b981]');
+        circle.classList.remove('text-rose-500');
+      }
+
+      // Makros
+      document.getElementById('proteinText').textContent = `${Math.round(totalProtein)}g / ${goals.protein}g`;
+      document.getElementById('proteinBar').style.width = `${Math.min((totalProtein / Math.max(goals.protein, 1)) * 100, 100)}%`;
+
+      document.getElementById('carbsText').textContent = `${Math.round(totalCarbs)}g / ${goals.carbs}g`;
+      document.getElementById('carbsBar').style.width = `${Math.min((totalCarbs / Math.max(goals.carbs, 1)) * 100, 100)}%`;
+
+      document.getElementById('fatText').textContent = `${Math.round(totalFat)}g / ${goals.fat}g`;
+      document.getElementById('fatBar').style.width = `${Math.min((totalFat / Math.max(goals.fat, 1)) * 100, 100)}%`;
+
+      // Kvar-banner
+      const banner = document.getElementById('remainingBanner');
+      const remLabel = document.getElementById('remainingLabel');
+      const remDisp = document.getElementById('remainingCaloriesDisplay');
+      const bonusInfo = document.getElementById('burnedBonusInfo');
+      const remIcon = document.getElementById('remainingIcon');
+
+      remLabel.textContent = isToday ? 'Kvar idag' : 'Kvar denna dag';
+
+      if (totalBurned > 0) {
+        bonusInfo.textContent = `Inkl. +${Math.round(totalBurned)} kcal från träning`;
+        bonusInfo.classList.remove('hidden');
+      } else {
+        bonusInfo.classList.add('hidden');
+      }
+
+      if (remainingKcal >= 0) {
+        banner.className = 'mt-5 bg-emerald-50 border border-emerald-200/80 rounded-2xl px-4 py-3 flex items-center justify-between';
+        remLabel.className = 'text-xs font-semibold text-emerald-700';
+        remDisp.className = 'text-2xl font-extrabold text-emerald-600 leading-tight';
+        remDisp.textContent = `${Math.round(remainingKcal)} kcal kvar`;
+        remIcon.className = 'w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0';
+      } else {
+        banner.className = 'mt-5 bg-rose-50 border border-rose-200/80 rounded-2xl px-4 py-3 flex items-center justify-between';
+        remLabel.className = 'text-xs font-semibold text-rose-700';
+        remDisp.className = 'text-2xl font-extrabold text-rose-600 leading-tight';
+        remDisp.textContent = `${Math.abs(Math.round(remainingKcal))} kcal över mål`;
+        remIcon.className = 'w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0';
+      }
+
+      // Snabbval
+      renderQuickItems();
+
+      // Träningslista för vald dag
+      renderWorkoutsList(dayData.workouts);
+
+      // Måltidslista för vald dag
+      renderMealsList(dayData.meals, isToday);
+    }
+
+    function renderQuickItems() {
+      const grid = document.getElementById('quickItemsGrid');
+      grid.innerHTML = quickItems.map(item => `
+        <div onclick="addQuickMeal('${item.id}')" class="bg-white hover:bg-slate-50 active:scale-[0.98] border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between shadow-xs cursor-pointer transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl flex-shrink-0">${item.icon || '🍽️'}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(item.name)}</div>
+              <div class="text-xs text-slate-500">${item.kcal} kcal</div>
+            </div>
+          </div>
+          <button onclick="deleteQuickItem(event, '${item.id}')" class="text-slate-300 hover:text-rose-500 p-1.5 flex-shrink-0" title="Ta bort snabbval">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderWorkoutsList(workouts) {
+      const container = document.getElementById('workoutsListContainer');
+      if (!workouts || workouts.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      container.classList.remove('hidden');
+      container.innerHTML = workouts.map((w, idx) => `
+        <div class="bg-orange-50 border border-orange-200 rounded-2xl px-4 py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🔥</span>
+            <div>
+              <div class="text-sm font-bold text-orange-950">${escapeHtml(w.name || 'Träningspass')}</div>
+              <div class="text-xs font-semibold text-orange-700">+${w.kcal} kcal tillagd budget</div>
+            </div>
+          </div>
+          <button onclick="deleteWorkout(${idx})" class="text-orange-400 hover:text-rose-600 p-1.5" title="Ta bort pass">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderMealsList(meals, isToday) {
+      document.getElementById('mealsSectionTitle').textContent = isToday ? 'Dagens måltider' : 'Måltider denna dag';
+      document.getElementById('mealsSectionDate').textContent = formatSwedishDateFull(selectedDateStr);
+
+      const copyDayBtn = document.getElementById('copyAllDayBtn');
+      if (!isToday && meals.length > 0) {
+        copyDayBtn.classList.remove('hidden');
+      } else {
+        copyDayBtn.classList.add('hidden');
+      }
+
+      const container = document.getElementById('mealsListContainer');
+      if (!meals || meals.length === 0) {
+        container.innerHTML = `
+          <div class="py-6 text-center">
+            <div class="text-3xl mb-2">🥗</div>
+            <p class="text-sm font-medium text-slate-500">Inga måltider loggade ${isToday ? 'idag' : 'denna dag'}</p>
+            <p class="text-xs text-slate-400 mt-0.5">Skanna en vara, välj från snabbvalen eller lägg till manuellt.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `<div class="divide-y divide-slate-100">` + meals.map((m, idx) => `
+        <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(m.name)}</div>
+            <div class="text-xs text-slate-500 mt-0.5">
+              <span class="font-semibold text-emerald-600">${Math.round(m.kcal)} kcal</span>
+              • P: ${Math.round(m.protein || 0)}g • K: ${Math.round(m.carbs || 0)}g • F: ${Math.round(m.fat || 0)}g
+            </div>
+          </div>
+          <div class="flex items-center gap-1 flex-shrink-0">
+            ${!isToday ? `
+              <button onclick="copyMealToToday(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1.5 rounded-lg transition" title="Kopiera till idag">
+                + Idag
+              </button>
+            ` : ''}
+            <button onclick="deleteMeal(${idx})" class="text-slate-300 hover:text-rose-500 p-1.5 transition" title="Ta bort">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    // --- ÅTGÄRDER: MAT & HISTORIK ---
+    function addMealToDate(dateStr, meal) {
+      const day = getDayData(dateStr);
+      day.meals.push({
+        name: meal.name,
+        kcal: Number(meal.kcal) || 0,
+        protein: Number(meal.protein) || 0,
+        carbs: Number(meal.carbs) || 0,
+        fat: Number(meal.fat) || 0
+      });
+      saveData();
+      renderAll();
+    }
+
+    function addQuickMeal(id) {
+      const item = quickItems.find(q => q.id === id);
+      if (!item) return;
+      addMealToDate(selectedDateStr, item);
+      showToast(`Lade till ${item.name}`);
+    }
+
+    function handleAddFood(e) {
+      e.preventDefault();
+      const meal = {
+        name: document.getElementById('foodName').value.trim(),
+        kcal: document.getElementById('foodKcal').value,
+        protein: document.getElementById('foodProtein').value,
+        carbs: document.getElementById('foodCarbs').value,
+        fat: document.getElementById('foodFat').value
+      };
+      addMealToDate(selectedDateStr, meal);
+      e.target.reset();
+      closeModal('addFoodModal');
+      showToast('Måltid tillagd!');
+    }
+
+    function deleteMeal(index) {
+      const day = getDayData(selectedDateStr);
+      day.meals.splice(index, 1);
+      saveData();
+      renderAll();
+    }
+
+    function copyMealToToday(index) {
+      const sourceDay = getDayData(selectedDateStr);
+      const meal = sourceDay.meals[index];
+      if (!meal) return;
+      const todayStr = getTodayDateStr();
+      addMealToDate(todayStr, { ...meal });
+      showToast(`Kopierade "${meal.name}" till idag!`);
+    }
+
+    function copyEntireDayToToday() {
+      const sourceDay = getDayData(selectedDateStr);
+      if (!sourceDay.meals.length) return;
+      const todayStr = getTodayDateStr();
+      const todayData = getDayData(todayStr);
+      sourceDay.meals.forEach(m => {
+        todayData.meals.push({ ...m });
+      });
+      saveData();
+      selectedDateStr = todayStr;
+      renderAll();
+      showToast('Hela dagens måltider kopierades till idag!');
+    }
+
+    function resetSelectedDay() {
+      if (!confirm('Vill du nollställa alla måltider och träningspass för den här dagen?')) return;
+      historyData[selectedDateStr] = { meals: [], workouts: [] };
+      saveData();
+      renderAll();
+      showToast('Dagen är nollställd');
+    }
+
+    // --- ÅTGÄRDER: TRÄNING (ALTERNATIV 1) ---
+    function openWorkoutModal() {
+      document.getElementById('workoutName').value = '';
+      document.getElementById('workoutKcal').value = '';
+      openModal('workoutModal');
+    }
+
+    function handleAddWorkout(e) {
+      e.preventDefault();
+      const name = document.getElementById('workoutName').value.trim() || 'Träningspass';
+      const kcal = Number(document.getElementById('workoutKcal').value) || 0;
+      if (kcal <= 0) return;
+
+      const day = getDayData(selectedDateStr);
+      day.workouts.push({ name, kcal });
+      saveData();
+      closeModal('workoutModal');
+      renderAll();
+      showToast(`+${kcal} kcal tillagt från träning!`);
+    }
+
+    function deleteWorkout(index) {
+      const day = getDayData(selectedDateStr);
+      day.workouts.splice(index, 1);
+      saveData();
+      renderAll();
+    }
+
+    // --- SNABBVAL & INSTÄLLNINGAR ---
+    function handleAddQuickItem(e) {
+      e.preventDefault();
+      const newItem = {
+        id: 'q_' + Date.now(),
+        icon: document.getElementById('quickIcon').value.trim() || '🍽️',
+        name: document.getElementById('quickName').value.trim(),
+        kcal: Number(document.getElementById('quickKcal').value) || 0,
+        protein: Number(document.getElementById('quickProtein').value) || 0,
+        carbs: Number(document.getElementById('quickCarbs').value) || 0,
+        fat: Number(document.getElementById('quickFat').value) || 0
+      };
+      quickItems.push(newItem);
+      saveData();
+      e.target.reset();
+      closeModal('addQuickModal');
+      renderAll();
+      showToast('Nytt snabbval sparat!');
+    }
+
+    function deleteQuickItem(e, id) {
+      e.stopPropagation();
+      quickItems = quickItems.filter(q => q.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingKcal').value = goals.kcal;
+      document.getElementById('settingProtein').value = goals.protein;
+      document.getElementById('settingCarbs').value = goals.carbs;
+      document.getElementById('settingFat').value = goals.fat;
+      openModal('settingsModal');
+    }
+
+    function handleSaveSettings(e) {
+      e.preventDefault();
+      goals = {
+        kcal: Number(document.getElementById('settingKcal').value) || 2600,
+        protein: Number(document.getElementById('settingProtein').value) || 150,
+        carbs: Number(document.getElementById('settingCarbs').value) || 220,
+        fat: Number(document.getElementById('settingFat').value) || 65
+      };
+      saveData();
+      closeModal('settingsModal');
+      renderAll();
+      showToast('Mål uppdaterade!');
+    }
+
+    // --- RÖSTINMATNING (MAT & TRÄNING) ---
+    function startVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Din webbläsare stöder tyvärr inte röstinmatning.');
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'sv-SE';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const titleEl = document.getElementById('voiceBtnTitle');
+      const subEl = document.getElementById('voiceBtnSub');
+      const origTitle = titleEl.textContent;
+      const origSub = subEl.textContent;
+
+      titleEl.textContent = 'Lyssnar... Säg mat eller träning';
+      subEl.textContent = 'T.ex. "Kyckling 300 kalorier" eller "Träning 450 kcal"';
+
+      recognition.start();
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        parseVoiceCommand(transcript);
+      };
+
+      recognition.onerror = () => {
+        showToast('Kunde inte uppfatta rösten, försök igen.');
+      };
+
+      recognition.onend = () => {
+        titleEl.textContent = origTitle;
+        subEl.textContent = origSub;
+      };
+    }
+
+    function parseVoiceCommand(text) {
+      const lower = text.toLowerCase();
+      const kcalMatch = lower.match(/(\d+)\s*(kcal|kalorier|kalori)/);
+      const kcal = kcalMatch ? parseInt(kcalMatch[1], 10) : 0;
+
+      // Kontrollera om det handlar om träning
+      const isWorkout = /(träning|löpning|sprang|promenad|cykling|hopprep|brände|gym)/i.test(lower);
+
+      let cleanName = text
+        .replace(/(\d+)\s*(kcal|kalorier|kalori)/gi, '')
+        .trim();
+      if (!cleanName) cleanName = isWorkout ? 'Träningspass' : 'Röstinmatad mat';
+      cleanName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+
+      if (kcal > 0) {
+        if (isWorkout) {
+          const day = getDayData(selectedDateStr);
+          day.workouts.push({ name: cleanName, kcal });
+          saveData();
+          renderAll();
+          showToast(`Träning: ${cleanName} (+${kcal} kcal)`);
+        } else {
+          addMealToDate(selectedDateStr, { name: cleanName, kcal, protein: 0, carbs: 0, fat: 0 });
+          showToast(`Lade till: ${cleanName} (${kcal} kcal)`);
+        }
+      } else {
+        showToast(`Hörde "${text}", men hittade inga kalorier.`);
+      }
+    }
+
+    // --- STRECKKODSSKANNER (OpenFoodFacts) ---
+    function openScannerModal() {
+      openModal('scannerModal');
+      document.getElementById('scannerStatus').textContent = 'Startar kamera...';
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 150 } },
+        async (decodedText) => {
+          document.getElementById('scannerStatus').textContent = `Söker produkt (${decodedText})...`;
+          await closeScannerModal();
+          fetchProductByBarcode(decodedText);
+        },
+        () => {}
+      ).catch(() => {
+        document.getElementById('scannerStatus').textContent = 'Kunde inte starta kameran. Kontrollera behörigheter.';
+      });
+    }
+
+    async function closeScannerModal() {
+      if (html5QrCode && html5QrCode.isScanning) {
+        await html5QrCode.stop().catch(() => {});
+      }
+      closeModal('scannerModal');
+    }
+
+    async function fetchProductByBarcode(barcode) {
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${barcode}.json`);
+        const data = await res.json();
+        if (data.status === 1 && data.product) {
+          const p = data.product;
+          const n = p.nutriments || {};
+          const name = p.product_name_sv || p.product_name || `Vara (${barcode})`;
+          const kcal = Math.round(n['energy-kcal_100g'] || n['energy-kcal'] || 0);
+          const protein = Number((n.proteins_100g || 0).toFixed(1));
+          const carbs = Number((n.carbohydrates_100g || 0).toFixed(1));
+          const fat = Number((n.fat_100g || 0).toFixed(1));
+
+          // Öppna "Lägg till mat"-modalen förifylld per 100g så användaren kan justera mängd
+          document.getElementById('foodName').value = `${name} (100g)`;
+          document.getElementById('foodKcal').value = kcal;
+          document.getElementById('foodProtein').value = protein;
+          document.getElementById('foodCarbs').value = carbs;
+          document.getElementById('foodFat').value = fat;
+          openModal('addFoodModal');
+        } else {
+          showToast('Hittade ingen näringsinfo för streckkoden.');
+        }
+      } catch (err) {
+        showToast('Nätverksfel vid sökning av streckkod.');
+      }
+    }
+
+    // --- HJÄLPFUNKTIONER ---
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Starta appen
+    renderAll();
+  </script>
+</body>
+</html>
