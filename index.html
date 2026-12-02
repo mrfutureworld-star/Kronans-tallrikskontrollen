@@ -407,7 +407,6 @@
 
     let goals = JSON.parse(localStorage.getItem('kronans_goals')) || DEFAULT_GOALS;
     let quickItems = JSON.parse(localStorage.getItem('kronans_quick_items')) || DEFAULT_QUICK_ITEMS;
-    // Struktur: { "YYYY-MM-DD": { meals: [{ name, kcal, protein, carbs, fat, qty }], workouts: [{ name, kcal }] } }
     let historyData = JSON.parse(localStorage.getItem('kronans_history_v2')) || {};
 
     let selectedDateStr = getTodayDateStr();
@@ -452,7 +451,6 @@
       }
       if (!historyData[dateStr].meals) historyData[dateStr].meals = [];
       if (!historyData[dateStr].workouts) historyData[dateStr].workouts = [];
-      // Säkerställ att qty finns på äldre poster
       historyData[dateStr].meals.forEach(m => {
         if (!m.qty || m.qty < 1) m.qty = 1;
       });
@@ -488,7 +486,7 @@
         nextBtn.disabled = false;
       }
 
-      // Beräkna totaler (multiplicerat med antal portioner qty)
+      // Beräkna totaler
       const totalFoodEaten = dayData.meals.reduce((sum, m) => sum + (Number(m.kcal || 0) * (m.qty || 1)), 0);
       const totalProtein = dayData.meals.reduce((sum, m) => sum + (Number(m.protein || 0) * (m.qty || 1)), 0);
       const totalCarbs = dayData.meals.reduce((sum, m) => sum + (Number(m.carbs || 0) * (m.qty || 1)), 0);
@@ -655,13 +653,13 @@
               </button>
             ` : ''}
 
-            <!-- Plus- och minusknappar -->
-            <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200/70">
-              <button onclick="changeMealQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-bold text-base flex items-center justify-center shadow-2xs transition" aria-label="Minska">
+            <!-- Röd minusknapp och grön plusknapp -->
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeMealQty(${idx}, -1)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 border-2 border-rose-300 text-rose-600 font-extrabold text-base flex items-center justify-center transition" aria-label="Minska">
                 −
               </button>
-              <span class="px-2 text-xs font-extrabold text-slate-800 min-w-[1.5rem] text-center">${qty}</span>
-              <button onclick="changeMealQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-600 font-bold text-base flex items-center justify-center shadow-2xs transition" aria-label="Öka">
+              <span class="px-1 text-xs font-extrabold text-slate-800 min-w-[1.5rem] text-center">${qty}</span>
+              <button onclick="changeMealQty(${idx}, 1)" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 border-2 border-emerald-400 text-emerald-600 font-extrabold text-base flex items-center justify-center transition" aria-label="Öka">
                 +
               </button>
             </div>
@@ -673,7 +671,6 @@
     // --- ÅTGÄRDER: MAT & HISTORIK ---
     function addMealToDate(dateStr, meal) {
       const day = getDayData(dateStr);
-      // Om exakt samma mat redan finns på dagen, öka antalet istället för dubblett
       const existing = day.meals.find(m =>
         m.name === meal.name &&
         Number(m.kcal) === Number(meal.kcal) &&
